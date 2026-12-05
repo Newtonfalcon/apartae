@@ -23,9 +23,9 @@ export default function HomePage() {
             </p>
           </div>
           <div className="settle grid h-[300px] grid-cols-5 grid-rows-2 gap-3 [animation-delay:120ms] sm:h-[420px] lg:col-span-6 lg:h-[460px]">
-            <PropertyImage tone={0} priority sizes="40vw" className="col-span-3 row-span-2 rounded-2xl" />
-            <PropertyImage tone={1} sizes="25vw" className="col-span-2 rounded-2xl" />
-            <PropertyImage tone={2} sizes="25vw" className="col-span-2 rounded-2xl" />
+            <PropertyImage src="/hero/living-room.svg" alt="Bright living room with a green sofa and a view of the Lagos skyline" tone={0} priority sizes="40vw" className="col-span-3 row-span-2 rounded-2xl" />
+            <PropertyImage src="/hero/bedroom.svg" alt="Calm bedroom with a wooden headboard and an arched window" tone={1} sizes="25vw" className="col-span-2 rounded-2xl" />
+            <PropertyImage src="/hero/balcony.svg" alt="Balcony overlooking the lagoon and city skyline at sunset" tone={2} sizes="25vw" className="col-span-2 rounded-2xl" />
           </div>
         </div>
         <div className="settle mt-10 [animation-delay:240ms] sm:mt-12">
