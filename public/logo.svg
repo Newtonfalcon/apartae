@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#171717"/>
+  <path d="M13 34V14h22v20M19 34V22h10v12M13 14l11-7 11 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="32" fill="#171717" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="-1">APARTAE</text>
+</svg>
