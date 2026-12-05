@@ -1,4 +1,17 @@
+import { notFound } from "next/navigation";
+import { areas } from "@/lib/data/stays";
+
+export function generateStaticParams() {
+  return areas.map((a) => ({ area: a.slug }));
+}
+
 export default async function LocationPage({ params }) {
   const { area } = await params;
-  return <main className="mx-auto min-h-[60vh] max-w-7xl px-5 pt-32"><h1 className="text-4xl font-semibold">Stays in {area}</h1></main>;
+  const match = areas.find((a) => a.slug === area);
+  if (!match) notFound();
+  return (
+    <main className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+      <h1 className="display text-4xl">Stays in {match.name}</h1>
+    </main>
+  );
 }

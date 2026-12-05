@@ -1,5 +1,6 @@
+// src/lib/firebase/client.js
 import { getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, initializeAuth, inMemoryPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -12,7 +13,20 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-export const isFirebaseClientConfigured = Object.values(firebaseConfig).every(Boolean);
+// Only the values Firebase Auth actually needs. measurementId and storageBucket are optional.
+export const isFirebaseClientConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId
+);
+
+// The browser keeps Firebase credentials in memory only. The long-lived login is the
+// HTTP-only session cookie issued by /api/auth/session, so no tokens sit in localStorage.
+function createAuth(app) {
+  try {
+    return initializeAuth(app, { persistence: inMemoryPersistence });
+  } catch {
+    return getAuth(app); // already initialised (e.g. after hot reload)
+  }
+}
 
 export function getFirebaseClient() {
   if (!isFirebaseClientConfigured) return null;
@@ -20,7 +34,7 @@ export function getFirebaseClient() {
   const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
   return {
     app,
-    auth: getAuth(app),
+    auth: createAuth(app),
     db: getFirestore(app),
   };
 }

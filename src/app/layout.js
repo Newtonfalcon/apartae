@@ -1,26 +1,34 @@
-import { Manrope } from "next/font/google";
+// src/app/layout.js
+import { Hanken_Grotesk } from "next/font/google";
+import { AuthProvider } from "@/contexts/AuthContext";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
 });
 
 export const metadata = {
   title: {
-    default: "Apartae | Premium Lagos Stays",
+    default: "Apartae | Better stays in Lagos",
     template: "%s | Apartae",
   },
   description:
-    "Discover and book premium shortlet apartments across Lagos, Nigeria.",
+    "Discover reviewed shortlet apartments across Lagos and send a booking request in minutes.",
   applicationName: "Apartae",
-  keywords: ["Lagos", "shortlet", "Airbnb", "apartments", "accommodation"],
+  keywords: ["Lagos", "shortlet", "serviced apartments", "short stay", "accommodation"],
+};
+
+export const viewport = {
+  themeColor: "#fbfaf8",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full antialiased`}>
-      <body className="min-h-full bg-white text-zinc-950">{children}</body>
+    <html lang="en" className={hanken.variable}>
+      <body className="min-h-screen bg-paper text-ink">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

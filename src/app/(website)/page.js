@@ -1,46 +1,91 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, MapPin, Search, Users } from "lucide-react";
+import SearchBar from "@/components/search/SearchBar";
+import PropertyCard from "@/components/ui/PropertyCard";
+import PropertyImage from "@/components/ui/PropertyImage";
+import { areas, stays } from "@/lib/data/stays";
 
-const areas = ["Lekki", "Victoria Island", "Ikoyi", "Ikeja"];
+const reasons = [
+  ["Reviewed before it goes live", "Every listing is checked by our team before guests can see it, so the apartment you book matches what you saw."],
+  ["Request to book", "Send your dates and we confirm availability with the host first. You pay only after your request is accepted."],
+  ["Clear pricing", "See the nightly rate and the full breakdown in naira before you send a request. No surprises at check-in."],
+  ["Help when you need it", "Our support team answers questions before, during and after your stay."],
+];
 
 export default function HomePage() {
   return (
     <main>
-      <section className="relative flex min-h-[700px] items-end overflow-hidden bg-zinc-900 sm:min-h-[760px]">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,15,15,.72),rgba(15,15,15,.18)),radial-gradient(circle_at_75%_30%,#b8a486,transparent_32%),linear-gradient(145deg,#3f443e,#9b9588)]" />
-        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:44px_44px]" />
-        <div className="relative mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 sm:pb-20">
-          <p className="mb-5 text-sm font-medium uppercase tracking-[0.28em] text-white/75">Exceptional stays in Lagos</p>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-7xl">Stay beautifully,<br />wherever you are.</h1>
-
-          <form className="mt-10 grid max-w-5xl gap-px overflow-hidden rounded-2xl bg-white/20 p-px shadow-2xl backdrop-blur-md sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_.7fr_auto]" action="/search">
-            <label className="flex min-h-20 items-center gap-3 bg-white px-5">
-              <MapPin className="size-5 text-zinc-500" />
-              <span><span className="block text-xs font-semibold text-zinc-500">Where</span><input name="location" className="mt-1 w-full outline-none" placeholder="Search Lagos" /></span>
-            </label>
-            <label className="flex min-h-20 items-center gap-3 bg-white px-5"><CalendarDays className="size-5 text-zinc-500" /><span><span className="block text-xs font-semibold text-zinc-500">Check in</span><input name="checkIn" type="text" className="mt-1 w-full outline-none" placeholder="Add date" /></span></label>
-            <label className="flex min-h-20 items-center gap-3 bg-white px-5"><CalendarDays className="size-5 text-zinc-500" /><span><span className="block text-xs font-semibold text-zinc-500">Check out</span><input name="checkOut" type="text" className="mt-1 w-full outline-none" placeholder="Add date" /></span></label>
-            <label className="flex min-h-20 items-center gap-3 bg-white px-5"><Users className="size-5 text-zinc-500" /><span><span className="block text-xs font-semibold text-zinc-500">Guests</span><input name="guests" type="number" min="1" className="mt-1 w-full outline-none" placeholder="2" /></span></label>
-            <button className="flex min-h-20 items-center justify-center gap-2 bg-zinc-950 px-7 font-medium text-white transition-colors hover:bg-zinc-800" type="submit"><Search className="size-5" /><span className="lg:hidden">Search</span></button>
-          </form>
+      <section className="mx-auto max-w-7xl px-5 pb-6 pt-10 sm:px-8 sm:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="settle lg:col-span-6">
+            <h1 className="display text-[clamp(2.5rem,5.4vw,4.4rem)]">Find a place that feels like yours.</h1>
+            <p className="mt-6 max-w-lg text-lg text-mute">
+              Discover thoughtfully selected shortlet apartments and comfortable stays across Lagos. Your next stay starts with Apartae.
+            </p>
+          </div>
+          <div className="settle grid h-[300px] grid-cols-5 grid-rows-2 gap-3 [animation-delay:120ms] sm:h-[420px] lg:col-span-6 lg:h-[460px]">
+            <PropertyImage tone={0} priority sizes="40vw" className="col-span-3 row-span-2 rounded-2xl" />
+            <PropertyImage tone={1} sizes="25vw" className="col-span-2 rounded-2xl" />
+            <PropertyImage tone={2} sizes="25vw" className="col-span-2 rounded-2xl" />
+          </div>
+        </div>
+        <div className="settle mt-10 [animation-delay:240ms] sm:mt-12">
+          <SearchBar />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mb-8 flex items-end justify-between"><div><p className="text-sm font-medium uppercase tracking-[0.2em] text-zinc-500">Lagos collections</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Featured stays</h2></div><Link href="/search" className="hidden items-center gap-2 text-sm font-medium sm:flex">Explore all <ArrowRight className="size-4" /></Link></div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <article key={item} className="group">
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[linear-gradient(145deg,#d4cbbb,#7d8177)]"><div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" /></div>
-              <div className="mt-4 flex items-start justify-between"><div><h3 className="font-semibold">Curated Lagos Residence</h3><p className="mt-1 text-sm text-zinc-500">{areas[item - 1]} · 2 bedrooms</p></div><p className="text-sm font-semibold">₦— <span className="font-normal text-zinc-500">/ night</span></p></div>
-            </article>
+      <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28">
+        <div className="mb-8 flex items-end justify-between gap-6">
+          <div>
+            <h2 className="heading text-[clamp(1.75rem,3vw,2.5rem)]">Featured stays</h2>
+            <p className="mt-2 text-mute">Reviewed by our team before they go live.</p>
+          </div>
+          <Link href="/search" className="hidden shrink-0 font-medium underline underline-offset-4 sm:block">View all stays</Link>
+        </div>
+        <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {stays.slice(0, 4).map((s) => <PropertyCard key={s.slug} stay={s} />)}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28">
+        <h2 className="heading text-[clamp(1.75rem,3vw,2.5rem)]">Explore Lagos by neighbourhood</h2>
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          {areas.map((a, i) => {
+            const wide = i < 2 || i > 5;
+            return (
+              <Link key={a.slug} href={`/locations/${a.slug}`} className={`block rounded-2xl ${wide ? "md:col-span-2" : ""}`}>
+                <PropertyImage tone={a.tone} sizes="(min-width:768px) 25vw, 50vw" className={`rounded-2xl ${wide ? "aspect-[16/10]" : "aspect-[4/3]"}`} />
+                <p className="mt-3 font-semibold">{a.name}</p>
+                <p className="text-sm text-mute">{a.count} stays</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-12 lg:gap-16">
+        <h2 className="heading text-[clamp(1.75rem,3vw,2.5rem)] lg:col-span-5">Booking a stay should feel as simple as booking a hotel.</h2>
+        <dl className="lg:col-span-7">
+          {reasons.map(([title, text]) => (
+            <div key={title} className="grid gap-1 border-t border-line py-6 sm:grid-cols-[220px_1fr] sm:gap-8">
+              <dt className="font-semibold">{title}</dt>
+              <dd className="max-w-prose text-mute">{text}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <footer className="border-t border-zinc-200">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8"><p>© 2026 Apartae</p><div className="flex gap-6"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/">Instagram</Link></div></div>
-      </footer>
+      <section className="mx-auto mt-20 max-w-7xl px-5 sm:mt-28 sm:px-8">
+        <div className="grid overflow-hidden rounded-3xl bg-ink text-paper lg:grid-cols-2">
+          <div className="p-8 sm:p-14">
+            <h2 className="heading text-[clamp(1.75rem,3vw,2.5rem)]">Your property deserves more visibility.</h2>
+            <p className="mt-5 max-w-md text-paper/70">
+              Connect your apartment with guests looking for comfortable stays across Lagos. Join Apartae and grow your accommodation business.
+            </p>
+            <Link href="/become-a-host" className="mt-8 inline-block rounded-full bg-paper px-6 py-3 font-medium text-ink transition-colors hover:bg-white">List your property</Link>
+          </div>
+          <PropertyImage tone={3} sizes="50vw" className="min-h-[220px] lg:min-h-full" />
+        </div>
+      </section>
     </main>
   );
 }

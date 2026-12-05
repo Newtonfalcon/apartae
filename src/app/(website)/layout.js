@@ -1,20 +1,15 @@
-import Link from "next/link";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 
 export default function WebsiteLayout({ children }) {
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-20 border-b border-white/15">
-        <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 text-white sm:px-8">
-          <Link href="/" className="text-xl font-semibold tracking-[0.18em]">APARTAE</Link>
-          <div className="hidden items-center gap-7 text-sm md:flex">
-            <Link href="/search" className="transition-opacity hover:opacity-70">Explore</Link>
-            <Link href="/about" className="transition-opacity hover:opacity-70">About</Link>
-            <Link href="/contact" className="transition-opacity hover:opacity-70">Contact</Link>
-          </div>
-          <Link href="/register" className="rounded-full border border-white/50 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-zinc-950">List your place</Link>
-        </nav>
-      </header>
-      {children}
+      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+        Skip to content
+      </a>
+      <Header />
+      <div id="content">{children}</div>
+      <Footer />
     </>
   );
 }
