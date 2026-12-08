@@ -9,6 +9,7 @@ import {
   signInWithPopup,
   signOut as firebaseSignOut,
   updateProfile,
+  verifyBeforeUpdateEmail,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase/auth";
 
@@ -130,4 +131,11 @@ export async function signOutEverywhere() {
     const auth = getFirebaseAuth();
     if (auth) await firebaseSignOut(auth).catch(() => {});
   }
+}
+// Firebase's secure email change: re-authenticate with the current password, then Firebase emails a
+// verification link to the NEW address. The email only changes after that link is opened.
+export async function requestEmailChange({ currentEmail, password, newEmail }) {
+  const auth = requireAuth();
+  const { user } = await signInWithEmailAndPassword(auth, currentEmail, password);
+  await verifyBeforeUpdateEmail(user, newEmail, verificationSettings());
 }

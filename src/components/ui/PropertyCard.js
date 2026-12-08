@@ -1,3 +1,4 @@
+// src/components/ui/PropertyCard.js
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import PropertyImage from "./PropertyImage";
@@ -30,7 +31,7 @@ export default function PropertyCard({ stay }) {
           <p className="mt-2"><span className="font-semibold">{formatNaira(stay.price)}</span> <span className="text-mute">per night</span></p>
         </div>
       </Link>
-      <FavouriteButton title={stay.title} />
+      <FavouriteButton slug={stay.slug} title={stay.title} />
     </article>
   );
 }

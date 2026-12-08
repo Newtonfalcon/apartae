@@ -1,0 +1,54 @@
+// firestore.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    // `role` is a custom claim set only by trusted server code (Admin SDK).
+    function isAdmin() { return isSignedIn() && request.auth.token.role == 'admin'; }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      // Profiles are created by the server (Admin SDK bypasses rules), never by the client,
+      // so role, accountStatus and emailVerified can never be self-assigned.
+      allow create: if false;
+      allow delete: if false;
+
+      // Owners may change only their display name and photo.
+      allow update: if isOwner(uid)
+        && resource.data.accountStatus == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'photoURL', 'updatedAt'])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 80
+        && (request.resource.data.photoURL == null
+            || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048))
+        && request.resource.data.updatedAt == request.time;
+
+      // Wishlist: users/{uid}/wishlist/{propertyId}. The dashboard writes through the server,
+      // so clients can read their own list but never write it directly.
+      match /wishlist/{propertyId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // Bookings belong to one guest. Guests can read their own and can never write:
+    // status, price and ownership are controlled by trusted server code.
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && (resource.data.guestUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.guestUid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // supportRequests and deletionRequests are written and read by the server only (default deny).
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

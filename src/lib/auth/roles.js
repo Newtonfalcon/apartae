@@ -4,7 +4,7 @@
 export const ROLES = ["guest", "host", "admin"];
 
 export const ROLE_HOME = {
-  guest: "/account",
+  guest: "/guest",
   host: "/host",
   admin: "/admin",
 };
@@ -14,8 +14,6 @@ export const isRole = (value) => ROLES.includes(value);
 export const hasRole = (user, allowed) => Boolean(user && allowed.includes(user.role));
 
 export function dashboardLinks(role) {
-  const links = [{ href: "/account", label: "My account" }];
-  if (role === "host") links.unshift({ href: "/host", label: "Host dashboard" });
-  if (role === "admin") links.unshift({ href: "/admin", label: "Admin dashboard" });
-  return links;
+  const labels = { guest: "My dashboard", host: "Host dashboard", admin: "Admin dashboard" };
+  return [{ href: ROLE_HOME[role] ?? "/", label: labels[role] ?? "Dashboard" }];
 }

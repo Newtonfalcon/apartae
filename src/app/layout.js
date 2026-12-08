@@ -1,6 +1,7 @@
 // src/app/layout.js
 import { Hanken_Grotesk } from "next/font/google";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { WishlistProvider } from "@/contexts/WishlistContext";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -27,7 +28,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={hanken.variable}>
       <body className="min-h-screen bg-paper text-ink">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <WishlistProvider>{children}</WishlistProvider>
+        </AuthProvider>
       </body>
     </html>
   );

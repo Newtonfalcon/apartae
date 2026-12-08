@@ -8,6 +8,12 @@ const email = z
   .min(1, "Enter your email address.")
   .pipe(z.email("Enter a valid email address."));
 
+const fullName = z
+  .string()
+  .trim()
+  .min(2, "Enter your full name.")
+  .max(80, "Use 80 characters or fewer.");
+
 // Policy: 8-128 characters with at least one letter and one number.
 const newPassword = z
   .string()
@@ -18,11 +24,7 @@ const newPassword = z
 
 export const registerSchema = z
   .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(2, "Enter your full name.")
-      .max(80, "Use 80 characters or fewer."),
+    fullName,
     email,
     password: newPassword,
     confirmPassword: z.string().min(1, "Confirm your password."),
@@ -31,6 +33,8 @@ export const registerSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match.",
   });
+
+export const profileSchema = z.object({ fullName });
 
 export const loginSchema = z.object({
   email,

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import Avatar from "@/components/ui/Avatar";
 import { dashboardLinks } from "@/lib/auth/roles";
 
 export default function AccountMenu() {
@@ -21,8 +22,6 @@ export default function AccountMenu() {
     return () => { document.removeEventListener("mousedown", onClick); document.removeEventListener("keydown", onKey); };
   }, [open]);
 
-  const initial = (user.fullName || user.email).trim().charAt(0).toUpperCase();
-
   return (
     <div ref={ref} className="relative">
       <button
@@ -32,7 +31,7 @@ export default function AccountMenu() {
         aria-haspopup="menu"
         className="flex items-center gap-2 rounded-full border border-line py-1.5 pl-1.5 pr-3 transition-colors hover:bg-sand"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-semibold text-paper">{initial}</span>
+        <Avatar user={user} />
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
         <span className="sr-only">Account menu</span>
       </button>
