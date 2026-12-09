@@ -8,7 +8,7 @@ import { Alert, SubmitButton } from "@/components/auth/FormParts";
 import { useAuth } from "@/hooks/useAuth";
 import { profileSchema, validate } from "@/lib/auth/auth.validation";
 
-export default function ProfileForm({ initialName, email, emailVerified }) {
+export default function ProfileForm({ initialName, email, emailVerified, endpoint = "/api/guest/profile" }) {
   const router = useRouter();
   const { setUser } = useAuth();
   const [fullName, setFullName] = useState(initialName);
@@ -25,7 +25,7 @@ export default function ProfileForm({ initialName, email, emailVerified }) {
 
     setBusy(true);
     try {
-      const res = await fetch("/api/guest/profile", {
+      const res = await fetch(endpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",

@@ -35,6 +35,9 @@ export const formatRange = (from, to) => `${formatDate(from)} to ${formatDate(to
 const stampFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" });
 export const formatStamp = (iso) => (iso ? stampFormat.format(new Date(iso)) : "");
 
+const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
+export const formatDay = (iso) => (iso ? dayFormat.format(new Date(iso)) : "");
+
 export const needsAttention = (booking) => booking.status === "awaiting_payment";
 
 // An upcoming stay is accepted or confirmed and has not ended yet.

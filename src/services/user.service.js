@@ -66,11 +66,34 @@ export const userService = {
 
     const snap = await ref.get();
     const profile = snap.data();
-    if (syncVerified && Boolean(decoded.email_verified) !== Boolean(profile.emailVerified)) {
-      await ref.update({ emailVerified: Boolean(decoded.email_verified), updatedAt: FieldValue.serverTimestamp() });
-      profile.emailVerified = Boolean(decoded.email_verified);
+    if (syncVerified) {
+      // A fresh ID token is trustworthy: mirror verification state and any completed email change.
+      const updates = {};
+      if (Boolean(decoded.email_verified) !== Boolean(profile.emailVerified)) updates.emailVerified = Boolean(decoded.email_verified);
+      if (decoded.email.toLowerCase() !== profile.email) updates.email = decoded.email.toLowerCase();
+      if (Object.keys(updates).length) {
+        await ref.update({ ...updates, updatedAt: FieldValue.serverTimestamp() });
+        Object.assign(profile, updates);
+      }
     }
     return profile;
+  },
+
+  // Name changes go through the server so Firebase Auth and Firestore stay in sync.
+  async updateFullName(uid, fullName) {
+    const { auth, db } = admin();
+    const ref = db.collection(COLLECTION).doc(uid);
+    await ref.update({ fullName, updatedAt: FieldValue.serverTimestamp() });
+    await auth.updateUser(uid, { displayName: fullName });
+    return toPublicUser((await ref.get()).data());
+  },
+
+  async updatePhotoURL(uid, photoURL) {
+    const { auth, db } = admin();
+    const ref = db.collection(COLLECTION).doc(uid);
+    await ref.update({ photoURL, updatedAt: FieldValue.serverTimestamp() });
+    await auth.updateUser(uid, { photoURL });
+    return toPublicUser((await ref.get()).data());
   },
 
   // Reads the real verification state from Firebase Auth and mirrors it into the profile.

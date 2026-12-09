@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 const MAX = 2 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export default function ProfilePhotoForm({ user }) {
+export default function ProfilePhotoForm({ user, endpoint = "/api/guest/profile/photo" }) {
   const router = useRouter();
   const { user: live, setUser } = useAuth();
   const input = useRef(null);
@@ -31,7 +31,7 @@ export default function ProfilePhotoForm({ user }) {
     try {
       const body = new FormData();
       body.append("photo", file);
-      const res = await fetch("/api/guest/profile/photo", { method: "POST", credentials: "same-origin", body });
+      const res = await fetch(endpoint, { method: "POST", credentials: "same-origin", body });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message);
       setUser(data.user);
