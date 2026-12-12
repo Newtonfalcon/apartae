@@ -4,10 +4,11 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
-import { getDb, iso, requireAdminActor } from "@/lib/server/db";
+import { getDb, iso } from "@/lib/server/db";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { AuthError } from "@/lib/auth/errors";
-import { MAX_IMAGES, MAX_PROPERTIES_PER_HOST, MIN_IMAGES, PROPERTY_REVIEW_TRANSITIONS, REVIEW_FIELDS } from "@/lib/host/constants";
+import { MAX_IMAGES, MAX_PROPERTIES_PER_HOST, MIN_IMAGES, REVIEW_FIELDS } from "@/lib/host/constants";
+import { todayInLagos } from "@/lib/bookings/format";
 import { validateListing } from "@/lib/host/validation";
 
 const COL = "properties";
@@ -18,7 +19,7 @@ function slugify(text) {
   return text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "stay";
 }
 
-function toProperty(snap) {
+export function toProperty(snap) {
   const d = snap.data();
   return {
     id: snap.id,
@@ -47,6 +48,10 @@ function toProperty(snap) {
     cancellationPolicy: d.cancellationPolicy ?? "",
     images: (d.images ?? []).map((i) => ({ id: i.id, url: i.url, fileId: i.fileId, name: i.name ?? "" })),
     unavailableRanges: d.unavailableRanges ?? [], // written by the future availability service
+    featured: Boolean(d.featured),
+    featuredOrder: d.featuredOrder ?? null,
+    featuredFrom: d.featuredFrom ?? null,
+    featuredTo: d.featuredTo ?? null,
     rejectionReason: d.rejectionReason ?? null,
     createdAt: iso(d.createdAt),
     updatedAt: iso(d.updatedAt),
@@ -57,7 +62,7 @@ function toProperty(snap) {
 
 // Public projection: no hostId or review metadata.
 function toPublicListing(snap) {
-  const { hostId, rejectionReason, reviewedAt, submittedAt, unavailableRanges, ...rest } = toProperty(snap);
+  const { hostId, rejectionReason, reviewedAt, submittedAt, unavailableRanges, featured, featuredOrder, featuredFrom, featuredTo, ...rest } = toProperty(snap);
   return rest;
 }
 
@@ -66,7 +71,7 @@ async function ownedInTx(tx, hostId, id) {
   const ref = getDb().collection(COL).doc(id);
   const snap = await tx.get(ref);
   if (!snap.exists || snap.data().hostId !== hostId) throw new AuthError("not-found", "Property not found.", 404);
-  if (snap.data().status === "suspended") throw new AuthError("suspended", "This listing is suspended. Contact support to resolve it.", 403);
+  if (["suspended", "archived"].includes(snap.data().status)) throw new AuthError("locked", "This listing is suspended or archived. Contact support to resolve it.", 403);
   return { ref, data: snap.data() };
 }
 
@@ -126,7 +131,7 @@ export const propertyService = {
   async assertCanAddImage(hostId, id) {
     const p = await this.getForHost(hostId, id);
     if (!p) throw new AuthError("not-found", "Property not found.", 404);
-    if (p.status === "suspended") throw new AuthError("suspended", "This listing is suspended. Contact support to resolve it.", 403);
+    if (["suspended", "archived"].includes(p.status)) throw new AuthError("locked", "This listing is suspended or archived. Contact support to resolve it.", 403);
     if (p.images.length >= MAX_IMAGES) throw new AuthError("limit", `You can add up to ${MAX_IMAGES} photos.`, 409);
   },
 
@@ -185,32 +190,23 @@ export const propertyService = {
     return this.getForHost(hostId, id);
   },
 
-  // Admin-only publication decisions. A host can never reach this path.
-  async review(actor, id, { decision, note = "" }) {
-    requireAdminActor(actor);
-    const db = getDb();
-    const ref = db.collection(COL).doc(id);
-    await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      if (!snap.exists) throw new AuthError("not-found", "Property not found.", 404);
-      const allowed = PROPERTY_REVIEW_TRANSITIONS[snap.data().status] ?? [];
-      if (!allowed.includes(decision)) throw new AuthError("bad-transition", "That decision is not allowed for this listing's status.", 409);
-      tx.update(ref, {
-        status: decision,
-        reviewedAt: FieldValue.serverTimestamp(),
-        reviewedBy: actor.uid,
-        rejectionReason: decision === "published" ? null : note || null,
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    });
-    const snap = await ref.get();
-    return toProperty(snap);
-  },
-
   // The only public read: published listings only. Returns null when Firebase is not configured.
   async getPublishedBySlug(slug) {
     if (!getFirebaseAdmin() || typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;
     const snap = await getDb().collection(COL).where("slug", "==", slug).where("status", "==", "published").limit(1).get();
     return snap.empty ? null : toPublicListing(snap.docs[0]);
+  },
+
+  // Featured listings for the public site: published, featured and inside their date window.
+  // Returns [] when Firebase is not configured so the public pages never crash.
+  async listFeatured(limit = 4) {
+    if (!getFirebaseAdmin()) return [];
+    const snap = await getDb().collection(COL).where("status", "==", "published").where("featured", "==", true).limit(50).get();
+    const today = todayInLagos();
+    return snap.docs
+      .filter((d) => (!d.data().featuredFrom || d.data().featuredFrom <= today) && (!d.data().featuredTo || d.data().featuredTo >= today))
+      .sort((a, b) => (a.data().featuredOrder ?? 50) - (b.data().featuredOrder ?? 50))
+      .slice(0, limit)
+      .map(toPublicListing);
   },
 };

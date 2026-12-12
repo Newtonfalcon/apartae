@@ -3,16 +3,18 @@ import { connection } from "next/server";
 import { guardApi, json } from "@/lib/auth/api";
 import { wishlistService } from "@/services/wishlist.service";
 import { stays } from "@/lib/data/stays";
+import { propertyService } from "@/services/property.service";
 
 const GUEST = ["guest"];
 
-// Swap this check for propertyService once listings live in Firestore.
-const isKnownProperty = (id) => typeof id === "string" && /^[a-z0-9-]{1,80}$/.test(id) && stays.some((s) => s.slug === id);
+// A property can be saved if it is a sample stay or a published host listing.
+const isKnownProperty = async (id) =>
+  typeof id === "string" && /^[a-z0-9-]{1,80}$/.test(id) && (stays.some((s) => s.slug === id) || Boolean(await propertyService.getPublishedBySlug(id)));
 
 async function readPropertyId(request) {
   try {
     const { propertyId } = await request.json();
-    return isKnownProperty(propertyId) ? propertyId : null;
+    return (await isKnownProperty(propertyId)) ? propertyId : null;
   } catch {
     return null;
   }

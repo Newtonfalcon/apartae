@@ -47,6 +47,7 @@ export const PROPERTY_STATUS = {
   published: { label: "Published", approval: "Approved", tone: "good" },
   rejected: { label: "Rejected", approval: "Not approved", tone: "bad" },
   suspended: { label: "Suspended", approval: "Suspended", tone: "bad" },
+  archived: { label: "Archived", approval: "Archived", tone: "neutral" },
 };
 export const PROPERTY_STATUS_KEYS = Object.keys(PROPERTY_STATUS);
 

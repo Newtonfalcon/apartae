@@ -1,8 +1,10 @@
+// src/app/(website)/page.js
+import { Suspense } from "react";
 import Link from "next/link";
 import SearchBar from "@/components/search/SearchBar";
-import PropertyCard from "@/components/ui/PropertyCard";
+import FeaturedStays, { FeaturedStaysFallback } from "@/components/ui/FeaturedStays";
 import PropertyImage from "@/components/ui/PropertyImage";
-import { areas, stays } from "@/lib/data/stays";
+import { areas } from "@/lib/data/stays";
 
 const reasons = [
   ["Reviewed before it goes live", "Every listing is checked by our team before guests can see it, so the apartment you book matches what you saw."],
@@ -41,9 +43,9 @@ export default function HomePage() {
           </div>
           <Link href="/search" className="hidden shrink-0 font-medium underline underline-offset-4 sm:block">View all stays</Link>
         </div>
-        <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {stays.slice(0, 4).map((s) => <PropertyCard key={s.slug} stay={s} />)}
-        </div>
+        <Suspense fallback={<FeaturedStaysFallback />}>
+          <FeaturedStays />
+        </Suspense>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28">

@@ -29,7 +29,7 @@ export default function HostPropertyCard({ property }) {
         <p className="mt-1 text-sm text-mute">Created {formatDay(property.createdAt)}</p>
         {property.status === "rejected" && property.rejectionReason && <p className="mt-2 text-sm text-red-800">Reviewer note: {property.rejectionReason}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
-          {property.status !== "suspended" && (
+          {!["suspended", "archived"].includes(property.status) && (
             <Link href={`/host/properties/${property.id}/edit`} className={action}><Pencil className="size-4" /> {property.status === "draft" ? "Continue editing" : "Edit"}</Link>
           )}
           {live ? (

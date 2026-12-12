@@ -1,21 +1,10 @@
 // src/app/api/admin/host-applications/[uid]/route.js
-// Admin-only. Approving an application grants the host role. There is no UI for this yet (admin stage).
-import { fail, guardApi, isDocId, json, readJson } from "@/lib/auth/api";
-import { applicationReviewSchema, validate } from "@/lib/host/validation";
+// Approve, reject or mark under review. Approval grants the host role server-side. Rejection needs a reason.
+import { adminAction } from "@/lib/admin/route";
+import { applicationDecisionSchema } from "@/lib/admin/validation";
 import { hostApplicationService } from "@/services/hostApplication.service";
 
 export async function PATCH(request, { params }) {
-  const { user, error } = await guardApi(request, { write: true, roles: ["admin"], verified: true });
-  if (error) return error;
-
   const { uid } = await params;
-  if (!isDocId(uid)) return json({ message: "Application not found." }, 404);
-  const { values, errors } = validate(applicationReviewSchema, await readJson(request) ?? {});
-  if (!values) return json({ message: errors.decision ?? "Invalid request.", errors }, 400);
-
-  try {
-    return json({ application: await hostApplicationService.review(user, uid, values) });
-  } catch (err) {
-    return fail(err);
-  }
+  return adminAction(request, { id: uid, schema: applicationDecisionSchema, run: async (admin, v) => ({ application: await hostApplicationService.review(admin, uid, v) }) });
 }

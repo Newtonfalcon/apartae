@@ -60,7 +60,7 @@ export default function PropertyWizard({ initial = null, initialStep = 0, images
   const key = STEPS[step].key;
   const status = property?.status ?? "draft";
   const images = property?.images ?? [];
-  const locked = status === "suspended";
+  const locked = status === "suspended" || status === "archived";
   const canSubmit = status === "draft" || status === "rejected";
 
   const onChange = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
@@ -143,7 +143,7 @@ export default function PropertyWizard({ initial = null, initialStep = 0, images
       {status === "rejected" && property?.rejectionReason && <div className="mb-6"><Alert>Our reviewer said: {property.rejectionReason}. Update your listing and submit it again.</Alert></div>}
       {status === "published" && <p className="mb-6 rounded-2xl bg-sand p-5 text-[0.95rem]">This listing is live. Changing the title, type, description, location, details, amenities or photos sends it back for review and hides it from the public site until it is approved. Pricing and rules update straight away.</p>}
       {status === "pending_review" && <p className="mb-6 rounded-2xl bg-sand p-5 text-[0.95rem]">This listing is in review. Changes you save are seen by the reviewer.</p>}
-      {locked && <div className="mb-6"><Alert>This listing is suspended and cannot be edited. Contact support to resolve it.</Alert></div>}
+      {locked && <div className="mb-6"><Alert>This listing is suspended or archived and cannot be edited. Contact support to resolve it.</Alert></div>}
 
       <div className="mb-8">
         <p className="text-sm text-mute">Step {step + 1} of {STEPS.length}{property ? `. ${PROPERTY_STATUS[status].label}` : ""}</p>
